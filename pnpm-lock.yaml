@@ -88,7 +88,11 @@ importers:
 
   packages/renderer-2d: {}
 
-  packages/rules-runtime: {}
+  packages/rules-runtime:
+    dependencies:
+      '@serenexus/core-domain':
+        specifier: workspace:*
+        version: link:../core-domain
 
   packages/rules-sdk: {}
 
