@@ -1,0 +1,22 @@
+{
+  "id": "org.serenexus.apex-brut-5e",
+  "name": "Apex Brut 5e",
+  "version": "0.1.0",
+  "engineCompatibility": "^0.1.0",
+  "license": "UNLICENSED",
+  "contentNotices": [],
+  "capabilities": [
+    "actor-schema",
+    "item-schema",
+    "sheet-renderer",
+    "roll-actions",
+    "initiative-provider",
+    "effect-runtime",
+    "compendium-reader"
+  ],
+  "schemas": {},
+  "actions": {},
+  "effects": {},
+  "migrations": {},
+  "tests": {}
+}

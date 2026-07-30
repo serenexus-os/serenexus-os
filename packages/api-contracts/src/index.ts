@@ -1,0 +1,1 @@
+// @serenexus/api-contracts

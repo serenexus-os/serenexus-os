@@ -1,0 +1,79 @@
+name: Task
+description: Create a task following the agent task template
+title: "Task: "
+labels: ["task"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: One specific deliverable.
+      placeholder: What should be delivered?
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Product context, relevant ADRs/specs, existing interfaces.
+      value: |
+        - Product: SereneXus OS
+        - Relevant ADRs/specs:
+        - Existing interfaces that must remain compatible:
+    validations:
+      required: true
+
+  - type: textarea
+    id: allowed-scope
+    attributes:
+      label: Allowed Scope
+      description: What may and must not be modified.
+      value: |
+        - May modify:
+        - Must not modify:
+    validations:
+      required: true
+
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Requirements
+      description: Behavior, security/performance, accessibility/DX requirements.
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Observable expected behavior, tests that must exist, documentation updates.
+    validations:
+      required: true
+
+  - type: textarea
+    id: validation
+    attributes:
+      label: Validation
+      description: Commands to run for validation.
+      value: |
+        ```bash
+        pnpm lint
+        pnpm typecheck
+        pnpm test
+        pnpm build
+        ```
+    validations:
+      required: false
+
+  - type: textarea
+    id: stop-condition
+    attributes:
+      label: Stop Condition
+      description: When should work stop and an ADR be proposed instead?
+      value: |
+        If the task requires a new data model, public API, security permission,
+        or architectural pattern not described here, stop and propose an ADR
+        instead of inventing one.
+    validations:
+      required: false

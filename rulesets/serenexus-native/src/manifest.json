@@ -1,0 +1,22 @@
+{
+  "id": "org.serenexus.serenexus-native",
+  "name": "SereneXus Native",
+  "version": "0.1.0",
+  "engineCompatibility": "^0.1.0",
+  "license": "UNLICENSED",
+  "contentNotices": [],
+  "capabilities": [
+    "actor-schema",
+    "item-schema",
+    "sheet-renderer",
+    "roll-actions",
+    "initiative-provider",
+    "effect-runtime",
+    "compendium-reader"
+  ],
+  "schemas": {},
+  "actions": {},
+  "effects": {},
+  "migrations": {},
+  "tests": {}
+}

@@ -1,0 +1,33 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "incremental": false,
+    "sourceMap": false,
+    "noEmit": true
+  },
+  "references": [
+    { "path": "packages/core-domain" },
+    { "path": "packages/core-rng" },
+    { "path": "packages/dice-engine" },
+    { "path": "packages/scene-engine" },
+    { "path": "packages/renderer-2d" },
+    { "path": "packages/rules-runtime" },
+    { "path": "packages/rules-sdk" },
+    { "path": "packages/package-schema" },
+    { "path": "packages/import-uvtt" },
+    { "path": "packages/asset-pipeline" },
+    { "path": "packages/api-contracts" },
+    { "path": "packages/ui-kit" },
+    { "path": "packages/test-fixtures" },
+    { "path": "apps/api" },
+    { "path": "apps/worker" },
+    { "path": "rulesets/dnd-srd-5-2" },
+    { "path": "rulesets/apex-brut-5e" },
+    { "path": "rulesets/serenexus-native" }
+  ],
+  "include": [],
+  "exclude": ["node_modules"]
+}

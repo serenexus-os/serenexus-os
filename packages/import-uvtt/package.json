@@ -1,0 +1,21 @@
+{
+  "name": "@serenexus/import-uvtt",
+  "version": "0.0.0",
+  "private": true,
+  "description": "UVTT parser, validator, and normalizer",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc --build",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  }
+}

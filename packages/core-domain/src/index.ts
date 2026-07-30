@@ -1,0 +1,1 @@
+// @serenexus/core-domain

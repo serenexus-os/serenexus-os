@@ -1,0 +1,52 @@
+name: Architecture Decision Record (ADR)
+description: Propose an ADR for a significant architectural change
+title: "ADR: "
+labels: ["adr", "architecture"]
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: What is the issue motivating this decision?
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: Proposed Decision
+      description: What is the proposed change?
+    validations:
+      required: true
+
+  - type: textarea
+    id: area
+    attributes:
+      label: Area of Change
+      description: What area does this ADR affect?
+      value: |
+        - [ ] Storage / database
+        - [ ] Event semantics
+        - [ ] Security / permissions
+        - [ ] Ruleset runtime
+        - [ ] APIs
+        - [ ] Licensing
+        - [ ] Other:
+    validations:
+      required: true
+
+  - type: textarea
+    id: consequences
+    attributes:
+      label: Expected Consequences
+      description: What are the positive, negative, and neutral consequences?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: What other options were considered?
+    validations:
+      required: false

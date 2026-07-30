@@ -1,0 +1,23 @@
+{
+  "name": "@serenexus/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HTTP API + WebSocket gateway for SereneXus OS",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "tsc --build",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "clean": "rm -rf dist *.tsbuildinfo"
+  },
+  "dependencies": {
+    "fastify": "^5.3.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}

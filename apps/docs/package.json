@@ -1,0 +1,8 @@
+{
+  "name": "@serenexus/docs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Public documentation site",
+  "license": "CC-BY-4.0",
+  "scripts": {}
+}

@@ -1,0 +1,1 @@
+// @serenexus/test-fixtures
