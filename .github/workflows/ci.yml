@@ -42,6 +42,12 @@ jobs:
       - name: Type check
         run: pnpm typecheck
 
+      - name: Fresh-clone check
+        run: pnpm check:clone
+
+      - name: Orphaned-export check
+        run: pnpm check:orphans
+
       - name: Test
         run: pnpm test
 

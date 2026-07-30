@@ -5,6 +5,12 @@
   "description": "parser + deterministic evaluator",
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "devDependencies": {
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@serenexus/core-rng": "workspace:*"
+  },
   "exports": {
     ".": {
       "import": "./src/index.ts",
