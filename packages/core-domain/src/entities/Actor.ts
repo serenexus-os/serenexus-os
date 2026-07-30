@@ -13,6 +13,5 @@ export interface Actor extends BaseEntity {
   type: 'Actor';
   actorType: ActorType;
   system: ActorState;
-  effects: string[]; // UUIDs of ActiveEffects attached to this actor
   items: string[]; // UUIDs of Items attached to this actor
 }

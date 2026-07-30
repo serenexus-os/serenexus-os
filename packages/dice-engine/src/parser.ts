@@ -1,4 +1,4 @@
-import { ASTNode, RollNode, KeepDropModifier, LiteralNode, MathNode } from './ast.js';
+import type { ASTNode, KeepDropModifier } from './ast.js';
 
 /**
  * A basic recursive descent parser for Dice Notation (e.g. 2d20kh1 + 5).
@@ -56,7 +56,7 @@ export class DiceParser {
     const rollMatch = expr.match(rollRegex);
     if (rollMatch) {
       const count = rollMatch[1] ? parseInt(rollMatch[1], 10) : 1;
-      const faces = parseInt(rollMatch[2], 10);
+      const faces = parseInt(rollMatch[2]!, 10);
       
       const modifiers: KeepDropModifier[] = [];
       const modRegex = /([k|d])([h|l])(\d+)/g;
@@ -66,7 +66,7 @@ export class DiceParser {
           type: 'KeepDrop',
           action: modMatch[1] === 'k' ? 'Keep' : 'Drop',
           target: modMatch[2] === 'h' ? 'Highest' : 'Lowest',
-          amount: parseInt(modMatch[3], 10)
+          amount: parseInt(modMatch[3]!, 10)
         });
       }
 

@@ -2,26 +2,33 @@ import type { BaseEntity } from '../entities/Entity.js';
 
 export type ModifierMode = 'ADD' | 'MULTIPLY' | 'DOWNGRADE' | 'UPGRADE' | 'OVERRIDE';
 
+export type EffectField = 
+  | 'strength' | 'dexterity' | 'constitution' | 'intelligence' | 'wisdom' | 'charisma'
+  | 'hp' | 'hp.max' | 'ac' | 'speed' | 'initiative';
+
 export interface EffectChange {
-  /** The dot-notated path to the state property being modified (e.g., 'system.attributes.strength') */
-  path: string;
+  field: EffectField;
   mode: ModifierMode;
   value: string | number | boolean;
 }
 
+
+export type TurnPhase = 'startOfTurn' | 'duringTurn' | 'endOfTurn';
+
+export type EffectExpiry =
+  | { type: 'instantaneous' }
+  | { type: 'untilDispelled' }
+  | { type: 'special' }
+  | { type: 'duration'; actorId: string; phase: TurnPhase; count: number };
+
 export interface Lifetime {
-  expiry?: {
-    type: 'turn' | 'round' | 'time';
-    actorId?: string;
-    phase?: string;
-    count: number;
-  };
+  expiry: EffectExpiry;
   concentration: boolean;
-  endTriggers: string[]; // e.g. ['DamageTaken']
+  endTriggers: string[];
   recurrence?: {
     actorId?: string;
-    phase: string;
-    actionId: string;
+    phase: TurnPhase;
+    actionId?: string;
   };
 }
 
@@ -32,6 +39,6 @@ export interface ActiveEffect extends BaseEntity {
   changes: EffectChange[];
   lifetime: Lifetime;
   endedOn: string[]; // Array of target UUIDs for which this effect has ended
-  state: Record<string, any>; // Mutable internal state (e.g. value: 2 for Frightened 2)
+  state: Record<string, unknown>; // Mutable internal state (e.g. value: 2 for Frightened 2)
   disabled: boolean;
 }
