@@ -9,7 +9,7 @@ export class EffectPipeline {
    * 3. By effect ID (tie-breaker)
    */
   static applyEffects(baseState: ActorState, effects: ActiveEffect[]): ActorState {
-    const derived = JSON.parse(JSON.stringify(baseState)) as ActorState;
+    const derived = structuredClone(baseState);
 
     // Filter out disabled effects
     const active = effects.filter(e => !e.disabled);
@@ -58,19 +58,19 @@ export class EffectPipeline {
 
     switch (mode) {
       case 'ADD':
-        current[key] = (currentValue || 0) + (value as number);
+        current[key] = (Number(currentValue) || 0) + Number(value);
         break;
       case 'MULTIPLY':
-        current[key] = (currentValue || 0) * (value as number);
+        current[key] = (Number(currentValue) || 0) * Number(value);
         break;
       case 'OVERRIDE':
         current[key] = value;
         break;
       case 'UPGRADE':
-        if (currentValue === undefined || value > currentValue) current[key] = value;
+        if (currentValue === undefined || Number(value) > Number(currentValue)) current[key] = value;
         break;
       case 'DOWNGRADE':
-        if (currentValue === undefined || value < currentValue) current[key] = value;
+        if (currentValue === undefined || Number(value) < Number(currentValue)) current[key] = value;
         break;
     }
   }

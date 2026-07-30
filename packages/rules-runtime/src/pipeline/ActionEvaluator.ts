@@ -1,11 +1,12 @@
 import type { ActionDefinition, ActionIntent, ActionResult } from '@serenexus/core-domain';
+import type { GameState } from './Reducer.js';
 
 export class ActionEvaluator {
   /**
    * Resolves an action deterministically.
    * The Seed provided in the ActionIntent dictates all RNG during the roll phase.
    */
-  static evaluate(intent: ActionIntent, action: ActionDefinition, validator: any): ActionResult {
+  static evaluate(intent: ActionIntent, action: ActionDefinition, state: GameState, validator: any): ActionResult {
     // 1. Validate Targeting
     const validTargets = validator.validate(intent, action.target);
     if (!validTargets) {
@@ -27,10 +28,23 @@ export class ActionEvaluator {
 
     // 4. Apply Effects
     // Based on the ActionDefinition AST, generate damage/condition application events
-    const applicationEvents = intent.targetIds.map(targetId => ({
-      type: 'DamageDealt',
-      payload: { sourceId: intent.sourceId, targetId, amount: 10 } // placeholder
-    }));
+    const applicationEvents = intent.targetIds.map(targetId => {
+      const actor = state.actors[targetId];
+      const hpBefore = actor?.system.resources.hp.value ?? 0;
+      const damageAmount = 10; // placeholder until AST parsing
+      const hpAfter = Math.max(0, hpBefore - damageAmount);
+
+      return {
+        type: 'DamageApplied',
+        payload: { 
+          sourceId: intent.sourceId, 
+          targetId, 
+          amount: damageAmount,
+          hpBefore,
+          hpAfter
+        }
+      };
+    });
 
     return {
       success: true,

@@ -9,18 +9,20 @@ export interface EffectChange {
   value: string | number | boolean;
 }
 
-export interface EffectDuration {
-  startTime: number;
-  rounds?: number;
-  turns?: number;
-  combatId?: string;
-  startRound?: number;
-  startTurn?: number;
-}
-
-export interface EffectHook {
-  phase: string;
-  actionId: string; // ID of an action/macro to execute when this hook triggers
+export interface Lifetime {
+  expiry?: {
+    type: 'turn' | 'round' | 'time';
+    actorId?: string;
+    phase?: string;
+    count: number;
+  };
+  concentration: boolean;
+  endTriggers: string[]; // e.g. ['DamageTaken']
+  recurrence?: {
+    actorId?: string;
+    phase: string;
+    actionId: string;
+  };
 }
 
 export interface ActiveEffect extends BaseEntity {
@@ -28,7 +30,7 @@ export interface ActiveEffect extends BaseEntity {
   targetId: string; // The UUID of the entity this effect is applied to
   sourceId: string; // The UUID of the entity/item/spell that created this effect
   changes: EffectChange[];
-  duration: EffectDuration;
-  hooks: Record<string, EffectHook[]>; // Keyed by hook name (e.g., 'TurnStart')
+  lifetime: Lifetime;
+  endedOn: string[]; // Array of target UUIDs for which this effect has ended
   disabled: boolean;
 }

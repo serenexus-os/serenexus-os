@@ -11,7 +11,8 @@ export interface CombatState {
   sceneId: string;
   active: boolean;
   round: number;
-  turn: number; // Index in the combatants array
-  phase: string; // Dynamic phase string provided by the ruleset (e.g., 'TurnStart', 'TurnAction', 'TurnEnd')
+  activeActorId: string | null;
+  phase: string;
   combatants: Combatant[];
+  turns: Record<string, { started: number; ended: number }>;
 }

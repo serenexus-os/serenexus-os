@@ -25,7 +25,9 @@ describe('ActionEvaluator', () => {
       getDistance: () => 40
     };
 
-    const result = ActionEvaluator.evaluate(intent, action, mockValidator);
+    const mockState: any = { actors: {} };
+
+    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
     expect(result.success).toBe(false);
     expect(result.error).toBe('Invalid targets');
   });
@@ -52,11 +54,21 @@ describe('ActionEvaluator', () => {
       getDistance: () => 10
     };
 
-    const result = ActionEvaluator.evaluate(intent, action, mockValidator);
+    const mockState: any = {
+      actors: {
+        'actor-2': {
+          system: { resources: { hp: { value: 20 } } }
+        }
+      }
+    };
+
+    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
     expect(result.success).toBe(true);
     expect(result.eventsGenerated).toHaveLength(3); // 1 consume, 1 roll, 1 damage
     expect(result.eventsGenerated[0].type).toBe('ResourceConsumed');
     expect(result.eventsGenerated[1].type).toBe('DiceRolled');
-    expect(result.eventsGenerated[2].type).toBe('DamageDealt');
+    expect(result.eventsGenerated[2].type).toBe('DamageApplied');
+    expect(result.eventsGenerated[2].payload.hpBefore).toBe(20);
+    expect(result.eventsGenerated[2].payload.hpAfter).toBe(10);
   });
 });
