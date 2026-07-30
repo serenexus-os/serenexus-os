@@ -8,8 +8,7 @@ describe('ActionEvaluator', () => {
     const intent: ActionIntent = {
       actionId: 'action-1',
       sourceId: 'actor-1',
-      targetIds: ['actor-2'],
-      seed: 'mock-seed'
+      targetIds: ['actor-2']
     };
 
     const action: ActionDefinition = {
@@ -28,7 +27,7 @@ describe('ActionEvaluator', () => {
 
     const mockState: any = { actors: {} };
 
-    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
+    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator, 'test-seed', 1, 100);
     expect(result.degree).toBe(null);
     expect(result.error).toBe('Invalid targets');
   });
@@ -37,8 +36,7 @@ describe('ActionEvaluator', () => {
     const intent: ActionIntent = {
       actionId: 'action-1',
       sourceId: 'actor-1',
-      targetIds: ['actor-2'],
-      seed: 'seed-1234'
+      targetIds: ['actor-2']
     };
 
     const action: ActionDefinition = {
@@ -65,18 +63,17 @@ describe('ActionEvaluator', () => {
       }
     };
 
-    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
+    const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator, 'test-seed', 1, 100);
     expect(result.degree).toBe(DegreeOfSuccess.SUCCESS);
-    expect(result.eventsGenerated).toHaveLength(4); // 1 consume, 1 roll, 1 damage, 1 actionRecorded
+    expect(result.eventsGenerated).toHaveLength(5); // 1 consume, 1 alloc, 1 roll, 1 damage, 1 actionRecorded
     
     // Verify Resource Consumed
-    expect(result.eventsGenerated[0].type).toBe('ResourceConsumed');
+    expect(result.eventsGenerated[0]?.type).toBe('ResourceConsumed');
     
     // Verify Dice Rolled
     const rollEvent = result.eventsGenerated.find(e => e.type === 'DiceRolled');
     expect(rollEvent).toBeDefined();
     if (rollEvent?.type === 'DiceRolled') {
-      expect(rollEvent.payload.seed).toBe('seed-1234');
       // 2d6 results in 2 faces
       expect(rollEvent.payload.faces).toEqual([6, 6]);
     }

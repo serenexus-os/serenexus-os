@@ -3,6 +3,20 @@ import { DiceParser } from './parser.js';
 import { DiceEvaluator } from './evaluator.js';
 import { RNG } from '@serenexus/core-rng';
 
+/**
+ * A DiceEvaluator only ever calls nextDie, so the mock only implements that.
+ * State lives in a closure rather than on the object: the previous mock kept
+ * `seq`/`idx` as own properties and referenced itself, which collided with
+ * RNG's own private `seq` field.
+ */
+function mockRng(values: readonly number[]): RNG {
+  let idx = 0;
+  return {
+    nextDie: (): number => values[idx++] ?? 1,
+  } as unknown as RNG;
+}
+
+
 describe('DiceEngine (Parser & Evaluator)', () => {
   describe('Parser', () => {
     it('should parse simple rolls', () => {
@@ -60,10 +74,10 @@ describe('DiceEngine (Parser & Evaluator)', () => {
       const seed = 'dice-seed-1';
       const ast = DiceParser.parse('2d20kh1 + 5');
       
-      const rng1 = new RNG(seed);
+      const rng1 = new RNG(seed, 1, 'test');
       const eval1 = new DiceEvaluator(rng1).evaluate(ast);
 
-      const rng2 = new RNG(seed);
+      const rng2 = new RNG(seed, 1, 'test');
       const eval2 = new DiceEvaluator(rng2).evaluate(ast);
 
       expect(eval1.total).toBe(eval2.total);
@@ -72,12 +86,7 @@ describe('DiceEngine (Parser & Evaluator)', () => {
 
     it('should keep the highest correctly', () => {
       // Mock RNG that returns predictable sequence (3, 1, 6, 4)
-      const mockRNG = {
-        seq: [3, 1, 6, 4],
-        idx: 0,
-        nextDie: (faces: number) => mockRNG.seq[mockRNG.idx++],
-        nextRaw: () => 0.5
-      } as unknown as RNG;
+      const mockRNG = mockRng([3, 1, 6, 4]);
 
       const ast = DiceParser.parse('4d6kh3');
       const evaluator = new DiceEvaluator(mockRNG);
@@ -91,12 +100,7 @@ describe('DiceEngine (Parser & Evaluator)', () => {
 
     it('should drop the lowest correctly', () => {
       // Sequence (3, 1, 6, 4)
-      const mockRNG = {
-        seq: [3, 1, 6, 4],
-        idx: 0,
-        nextDie: (faces: number) => mockRNG.seq[mockRNG.idx++],
-        nextRaw: () => 0.5
-      } as unknown as RNG;
+      const mockRNG = mockRng([3, 1, 6, 4]);
 
       const ast = DiceParser.parse('4d6dl1'); // Drop lowest 1
       const evaluator = new DiceEvaluator(mockRNG);
