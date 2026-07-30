@@ -6,25 +6,33 @@ This runbook documents the recommended branch protection settings for the `main`
 
 ## Settings: `main` Branch
 
-### Branch Protection Rules
+### Repository Ruleset
 
-Navigate to **Settings → Branches → Add branch protection rule**
+Navigate to **Settings → Rules → Rulesets → New branch ruleset**
 
-| Setting | Value |
-|---------|-------|
-| Branch name pattern | `main` |
-| Require a pull request before merging | ✅ |
-| Require approvals | ✅ (1 approval) |
-| Dismiss stale pull request approvals when new commits are pushed | ✅ |
-| Require review from Code Owners | ✅ |
-| Require status checks to pass before merging | ✅ |
-| Required status checks | `ci` (the GitHub Actions workflow) |
-| Require branches to be up to date before merging | ✅ |
-| Require conversation resolution before merging | ✅ |
-| Do not allow bypassing the above settings | ✅ |
-| Restrict who can push to matching branches | ✅ |
-| Allow force pushes | ❌ |
-| Allow deletions | ❌ |
+#### General Settings
+- **Ruleset Name**: `Protect main`
+- **Enforcement status**: `Active`
+- **Bypass list**: Leave empty (Do not allow bypassing)
+
+#### Target branches
+- Click **Add target** → **Include default branch** (which targets `main`)
+
+#### Branch rules
+Check the following rules and configure their sub-settings:
+
+- [x] **Restrict deletions**
+- [x] **Block force pushes**
+- [x] **Require a pull request before merging**
+  - Required approvals: `1`
+  - [x] Dismiss stale pull request approvals when new commits are pushed
+  - [x] Require review from Code Owners
+  - [x] Require conversation resolution before merging
+- [x] **Require status checks to pass**
+  - [x] Require branches to be up to date before merging
+  - Click **Add status check** and enter:
+    - `ci` (the GitHub Actions workflow)
+    - `DCO` (if the app is installed)
 
 ### Required Status Checks
 
