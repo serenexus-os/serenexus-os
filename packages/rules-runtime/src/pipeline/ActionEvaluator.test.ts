@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { ActionEvaluator } from './ActionEvaluator.js';
 import { DegreeOfSuccess } from '@serenexus/core-domain';
 import type { ActionDefinition, ActionIntent } from '@serenexus/core-domain';
+import type { GameState } from './Reducer.js';
 
 describe('ActionEvaluator', () => {
   it('should fail if targeting is invalid', () => {
@@ -25,7 +26,7 @@ describe('ActionEvaluator', () => {
       getDistance: () => 40
     };
 
-    const mockState: any = { actors: {} };
+    const mockState = { actors: {}, effects: [], combat: null } as unknown as GameState;
 
     const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator, 'test-seed', 1, 100);
     expect(result.degree).toBe(null);
@@ -55,13 +56,15 @@ describe('ActionEvaluator', () => {
       getDistance: () => 10
     };
 
-    const mockState: any = {
+    const mockState = {
+      effects: [],
+      combat: null,
       actors: {
         'actor-2': {
           system: { resources: { hp: { value: 20 } } }
         }
       }
-    };
+    } as unknown as GameState;
 
     const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator, 'test-seed', 1, 100);
     expect(result.degree).toBe(DegreeOfSuccess.SUCCESS);

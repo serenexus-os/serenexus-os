@@ -35,11 +35,23 @@ export class DiceEvaluator {
           case '-': return left - right;
           case '*': return left * right;
           case '/': return Math.floor(left / right); // Integer division
+          default: {
+            // Without this, an unrecognised operator fell out of the inner
+            // switch and execution continued into `case 'Roll'`, calling
+            // evaluateRoll() with a Math node. eslint no-fallthrough caught it.
+            const unreachable: never = node.operator;
+            throw new Error(`Unknown operator: ${String(unreachable)}`);
+          }
         }
       }
 
       case 'Roll': {
         return this.evaluateRoll(node);
+      }
+
+      default: {
+        const unreachable: never = node;
+        throw new Error(`Unknown AST node: ${JSON.stringify(unreachable)}`);
       }
     }
   }
@@ -63,7 +75,7 @@ export class DiceEvaluator {
         // Sort ascending
         const sorted = [...activeRolls].sort((a, b) => a.result - b.result);
         
-        let toDrop: any[] = [];
+        let toDrop: typeof sorted = [];
         if (mod.action === 'Keep') {
           const keepCount = mod.amount;
           if (mod.target === 'Highest') {
