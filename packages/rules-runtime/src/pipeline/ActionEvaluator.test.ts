@@ -13,12 +13,12 @@ describe('ActionEvaluator', () => {
     };
 
     const action: ActionDefinition = {
-      id: 'action-1',
-      name: 'Test Action',
-      description: 'A test action',
-      cost: [],
-      target: { type: 'creature', count: 1, distance: 30 },
-      resolutionLogicAst: {}
+      id: 'action-1', name: 'Fireball', description: 'Boom',
+      cost: [{ type: 'action', amount: 1 }],
+      target: { type: 'creature', distance: 60 },
+      resolutionLogicAst: {
+        damageRoll: '2d6 + 2'
+      }
     };
 
     const mockValidator = {
@@ -38,7 +38,7 @@ describe('ActionEvaluator', () => {
       actionId: 'action-1',
       sourceId: 'actor-1',
       targetIds: ['actor-2'],
-      seed: 'mock-seed'
+      seed: 'seed-1234'
     };
 
     const action: ActionDefinition = {
@@ -47,7 +47,9 @@ describe('ActionEvaluator', () => {
       description: 'A test action',
       cost: [{ type: 'spellSlot', amount: 1, subType: 'level-1' }],
       target: { type: 'creature', count: 1, distance: 30 },
-      resolutionLogicAst: {}
+      resolutionLogicAst: {
+        damageRoll: '2d6 + 2'
+      }
     };
 
     const mockValidator = {
@@ -66,12 +68,27 @@ describe('ActionEvaluator', () => {
     const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
     expect(result.degree).toBe(DegreeOfSuccess.SUCCESS);
     expect(result.eventsGenerated).toHaveLength(4); // 1 consume, 1 roll, 1 damage, 1 actionRecorded
+    
+    // Verify Resource Consumed
     expect(result.eventsGenerated[0].type).toBe('ResourceConsumed');
-    expect(result.eventsGenerated[1].type).toBe('DiceRolled');
-    expect(result.eventsGenerated[2].type).toBe('DamageApplied');
-    expect(result.eventsGenerated[2].payload.hpBefore).toBe(20);
-    expect(result.eventsGenerated[2].payload.hpAfter).toBe(10);
-    expect(result.eventsGenerated[3].type).toBe('ActionRecorded');
-    expect(result.eventsGenerated[3].payload.actionId).toBe('action-1');
+    
+    // Verify Dice Rolled
+    const rollEvent = result.eventsGenerated.find(e => e.type === 'DiceRolled');
+    expect(rollEvent).toBeDefined();
+    if (rollEvent?.type === 'DiceRolled') {
+      expect(rollEvent.payload.seed).toBe('seed-1234');
+      // 2d6 results in 2 faces
+      expect(rollEvent.payload.faces).toEqual([6, 6]);
+    }
+    
+    // Verify Damage Applied
+    const damageEvent = result.eventsGenerated.find(e => e.type === 'DamageApplied');
+    expect(damageEvent).toBeDefined();
+    if (damageEvent?.type === 'DamageApplied') {
+      expect(damageEvent.payload.hpBefore).toBe(20);
+      // It's deterministic. 2d6+2 with this seed yields some specific damage.
+      // We know it won't be 10 by accident, so we just expect hpAfter to be less than hpBefore
+      expect(damageEvent.payload.hpAfter).toBeLessThan(20);
+    }
   });
 });

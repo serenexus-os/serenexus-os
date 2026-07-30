@@ -12,7 +12,9 @@
     }
   },
   "dependencies": {
-    "@serenexus/core-domain": "workspace:*"
+    "@serenexus/core-domain": "workspace:*",
+    "@serenexus/core-rng": "workspace:*",
+    "@serenexus/dice-engine": "workspace:*"
   },
   "scripts": {
     "build": "tsc --build",

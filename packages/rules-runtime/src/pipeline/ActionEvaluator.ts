@@ -1,6 +1,8 @@
 import { DegreeOfSuccess } from '@serenexus/core-domain';
-import type { ActionDefinition, ActionIntent, ActionResult } from '@serenexus/core-domain';
+import type { ActionDefinition, ActionIntent, ActionResult, DomainEvent } from '@serenexus/core-domain';
 import type { GameState } from './Reducer.js';
+import { RNG } from '@serenexus/core-rng';
+import { DiceParser, DiceEvaluator } from '@serenexus/dice-engine';
 
 export class ActionEvaluator {
   /**
@@ -25,23 +27,55 @@ export class ActionEvaluator {
       payload: { actorId: intent.sourceId, resource: cost.type, amount: cost.amount }
     }));
 
-    // 3. Roll Dice (deterministically using intent.seed)
-    // TODO: Connect to dice-engine AST evaluation
-    const rollEvent = {
-      type: 'DiceRolled',
-      payload: { seed: intent.seed, result: 15 } // placeholder
-    };
+    // 3. Roll Phase
+    // Instantiate PRNG deterministically from the intent seed
+    const rng = new RNG(intent.seed);
+    const diceEvaluator = new DiceEvaluator(rng);
+    const diceRollSummaries: any[] = [];
+    const rollEvents: DomainEvent[] = [];
 
     // 4. Apply Effects
     // Based on the ActionDefinition AST, generate damage/condition application events
-    const applicationEvents = intent.targetIds.map(targetId => {
+    const applicationEvents = intent.targetIds.flatMap(targetId => {
       const actor = state.actors[targetId];
-      const hpBefore = actor?.system.resources.hp.value ?? 0;
-      const damageAmount = 10; // placeholder until AST parsing
+      if (!actor) return [];
+
+      let damageAmount = 0;
+      
+      // Look for a damageRoll string in the AST, e.g. "2d6kh1 + 3"
+      if (typeof action.resolutionLogicAst?.damageRoll === 'string') {
+        const damageAst = DiceParser.parse(action.resolutionLogicAst.damageRoll);
+        const result = diceEvaluator.evaluate(damageAst);
+        damageAmount = result.total;
+
+        diceRollSummaries.push({
+          expression: action.resolutionLogicAst.damageRoll,
+          total: result.total,
+          faces: result.faces.map(f => f.result)
+        });
+
+        rollEvents.push({
+          id: `roll-${targetId}-${Date.now()}`,
+          v: 1,
+          timestamp: Date.now(),
+          type: 'DiceRolled',
+          payload: {
+            rollId: `dmg-${targetId}`,
+            seed: intent.seed,
+            faces: result.faces.map(f => f.faces),
+            result: result.faces.map(f => f.result)
+          }
+        });
+      }
+
+      const hpBefore = actor.system.resources.hp.value ?? 0;
       const hpAfter = Math.max(0, hpBefore - damageAmount);
 
       return {
-        type: 'DamageApplied',
+        id: `dmg-evt-${targetId}-${Date.now()}`,
+        v: 1,
+        timestamp: Date.now(),
+        type: 'DamageApplied' as const,
         payload: { 
           sourceId: intent.sourceId, 
           targetId, 
@@ -52,17 +86,20 @@ export class ActionEvaluator {
       };
     });
 
-    const actionRecordedEvent = {
+    const actionRecordedEvent: DomainEvent = {
+      id: `act-rec-${Date.now()}`,
+      v: 1,
+      timestamp: Date.now(),
       type: 'ActionRecorded',
       payload: { actorId: intent.sourceId, actionId: action.id }
     };
 
     return {
       degree: DegreeOfSuccess.SUCCESS, // To be dynamically resolved by dice AST later
-      diceRolls: [{ expression: '1d20+5', total: 15, faces: [10] }], // Placeholder
+      diceRolls: diceRollSummaries,
       eventsGenerated: [
-        { type: 'ResourceConsumed', payload: { actorId: intent.sourceId, resourceId: 'action' } },
-        { type: 'DiceRolled', payload: { rollId: 'roll-1', seed: intent.seed, faces: [20], result: [10] } },
+        ...consumptionEvents,
+        ...rollEvents,
         ...applicationEvents,
         actionRecordedEvent
       ]
