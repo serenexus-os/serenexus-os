@@ -15,9 +15,23 @@ function rotr(n: number, b: number) {
   return (n >>> b) | (n << (32 - b));
 }
 
+/**
+ * The length field written below is 32 bits, but SHA-256 specifies 64. That is
+ * correct for every message shorter than 2^32 bits (512 MiB) and silently
+ * WRONG above it - the high word would be dropped and two different messages
+ * could hash alike. Prose saying "cannot happen here" on an exported function
+ * is an assumption about callers, so this is a guard instead.
+ */
+const MAX_MESSAGE_BYTES = 0x1fffffff; // 2^29 - 1 bytes = just under 2^32 bits
+
 export function sha256(message: string | Uint8Array): Uint8Array {
   const msgBytes = typeof message === 'string' ? new TextEncoder().encode(message) : message;
   const msgLen = msgBytes.length;
+  if (msgLen > MAX_MESSAGE_BYTES) {
+    throw new Error(
+      `sha256: message of ${msgLen} bytes exceeds the ${MAX_MESSAGE_BYTES}-byte limit of this implementation's 32-bit length field`,
+    );
+  }
   const bitLen = msgLen * 8;
   const padLen = (56 - ((msgLen + 1) % 64) + 64) % 64;
   
@@ -85,9 +99,18 @@ export function sha256(message: string | Uint8Array): Uint8Array {
   return result;
 }
 
-export function hmacSha256(key: string, message: string): Uint8Array {
+/**
+ * HMAC-SHA-256 (RFC 2104).
+ *
+ * Accepts Uint8Array as well as string for both arguments. A string-only
+ * signature cannot express a binary key, which meant the published RFC 4231
+ * test vectors - whose keys are byte sequences like 0xaa x 131 - could not be
+ * run against this function at all. An untestable primitive under the dice is
+ * the one place in an RPG engine with no external oracle.
+ */
+export function hmacSha256(key: string | Uint8Array, message: string | Uint8Array): Uint8Array {
   const blockSize = 64;
-  let keyBytes: Uint8Array = new TextEncoder().encode(key);
+  let keyBytes: Uint8Array = typeof key === 'string' ? new TextEncoder().encode(key) : key;
   
   if (keyBytes.length > blockSize) {
     keyBytes = sha256(keyBytes);
@@ -103,8 +126,8 @@ export function hmacSha256(key: string, message: string): Uint8Array {
     iKeyPad[i] = (paddedKey[i] as number) ^ 0x36;
   }
   
-  const msgBytes = new TextEncoder().encode(message);
-  
+  const msgBytes = typeof message === 'string' ? new TextEncoder().encode(message) : message;
+
   const innerMsg = new Uint8Array(blockSize + msgBytes.length);
   innerMsg.set(iKeyPad);
   innerMsg.set(msgBytes, blockSize);
