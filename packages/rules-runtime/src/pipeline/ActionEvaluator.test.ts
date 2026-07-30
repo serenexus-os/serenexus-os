@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { ActionEvaluator } from './ActionEvaluator.js';
+import { DegreeOfSuccess } from '@serenexus/core-domain';
 import type { ActionDefinition, ActionIntent } from '@serenexus/core-domain';
 
 describe('ActionEvaluator', () => {
@@ -28,7 +29,7 @@ describe('ActionEvaluator', () => {
     const mockState: any = { actors: {} };
 
     const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
-    expect(result.success).toBe(false);
+    expect(result.degree).toBe(null);
     expect(result.error).toBe('Invalid targets');
   });
 
@@ -63,12 +64,14 @@ describe('ActionEvaluator', () => {
     };
 
     const result = ActionEvaluator.evaluate(intent, action, mockState, mockValidator);
-    expect(result.success).toBe(true);
-    expect(result.eventsGenerated).toHaveLength(3); // 1 consume, 1 roll, 1 damage
+    expect(result.degree).toBe(DegreeOfSuccess.SUCCESS);
+    expect(result.eventsGenerated).toHaveLength(4); // 1 consume, 1 roll, 1 damage, 1 actionRecorded
     expect(result.eventsGenerated[0].type).toBe('ResourceConsumed');
     expect(result.eventsGenerated[1].type).toBe('DiceRolled');
     expect(result.eventsGenerated[2].type).toBe('DamageApplied');
     expect(result.eventsGenerated[2].payload.hpBefore).toBe(20);
     expect(result.eventsGenerated[2].payload.hpAfter).toBe(10);
+    expect(result.eventsGenerated[3].type).toBe('ActionRecorded');
+    expect(result.eventsGenerated[3].payload.actionId).toBe('action-1');
   });
 });

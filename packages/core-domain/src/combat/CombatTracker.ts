@@ -14,5 +14,9 @@ export interface CombatState {
   activeActorId: string | null;
   phase: string;
   combatants: Combatant[];
-  turns: Record<string, { started: number; ended: number }>;
+  turns: Record<string, { 
+    started: number; 
+    ended: number;
+    actionHistory: string[]; // IDs of actions taken this turn (e.g. for MAP)
+  }>;
 }

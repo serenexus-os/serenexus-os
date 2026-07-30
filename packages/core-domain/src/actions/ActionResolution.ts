@@ -6,8 +6,15 @@ export interface ActionIntent {
   seed: string; // The cryptographic seed provided by the server for this resolution
 }
 
+export enum DegreeOfSuccess {
+  CRITICAL_FAILURE = 0,
+  FAILURE = 1,
+  SUCCESS = 2,
+  CRITICAL_SUCCESS = 3
+}
+
 export interface ActionResult {
-  success: boolean;
+  degree: DegreeOfSuccess | null;
   diceRolls: Array<{ expression: string; total: number; faces: number[] }>;
   eventsGenerated: any[]; // The DomainEvents produced by resolving this action
   error?: string;

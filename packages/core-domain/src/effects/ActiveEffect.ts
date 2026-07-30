@@ -32,5 +32,6 @@ export interface ActiveEffect extends BaseEntity {
   changes: EffectChange[];
   lifetime: Lifetime;
   endedOn: string[]; // Array of target UUIDs for which this effect has ended
+  state: Record<string, any>; // Mutable internal state (e.g. value: 2 for Frightened 2)
   disabled: boolean;
 }

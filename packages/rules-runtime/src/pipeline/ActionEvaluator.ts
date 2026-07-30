@@ -1,3 +1,4 @@
+import { DegreeOfSuccess } from '@serenexus/core-domain';
 import type { ActionDefinition, ActionIntent, ActionResult } from '@serenexus/core-domain';
 import type { GameState } from './Reducer.js';
 
@@ -10,7 +11,12 @@ export class ActionEvaluator {
     // 1. Validate Targeting
     const validTargets = validator.validate(intent, action.target);
     if (!validTargets) {
-      return { success: false, diceRolls: [], eventsGenerated: [], error: 'Invalid targets' };
+      return {
+        degree: null,
+        diceRolls: [],
+        eventsGenerated: [],
+        error: 'Invalid targets'
+      };
     }
 
     // 2. Consume Resources (events generated to update state later)
@@ -46,10 +52,20 @@ export class ActionEvaluator {
       };
     });
 
+    const actionRecordedEvent = {
+      type: 'ActionRecorded',
+      payload: { actorId: intent.sourceId, actionId: action.id }
+    };
+
     return {
-      success: true,
-      diceRolls: [{ expression: '1d20+5', total: 15, faces: [10] }],
-      eventsGenerated: [...consumptionEvents, rollEvent, ...applicationEvents]
+      degree: DegreeOfSuccess.SUCCESS, // To be dynamically resolved by dice AST later
+      diceRolls: [{ expression: '1d20+5', total: 15, faces: [10] }], // Placeholder
+      eventsGenerated: [
+        { type: 'ResourceConsumed', payload: { actorId: intent.sourceId, resourceId: 'action' } },
+        { type: 'DiceRolled', payload: { rollId: 'roll-1', seed: intent.seed, faces: [20], result: [10] } },
+        ...applicationEvents,
+        actionRecordedEvent
+      ]
     };
   }
 }
