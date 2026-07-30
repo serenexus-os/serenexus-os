@@ -21,10 +21,12 @@ export type EffectExpiry =
   | { type: 'special' }
   | { type: 'duration'; actorId: string; phase: TurnPhase; count: number };
 
+export type EffectTrigger = 'damageTaken' | 'turnStart' | 'turnEnd';
+
 export interface Lifetime {
   expiry: EffectExpiry;
   concentration: boolean;
-  endTriggers: string[];
+  endTriggers: EffectTrigger[];
   recurrence?: {
     actorId?: string;
     phase: TurnPhase;

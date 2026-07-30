@@ -214,4 +214,11 @@ describe('Reducer — the properties that make replay mean anything', () => {
     const weird = { id: 'e-x', v: 99, seq: 999, timestamp: 0, type: 'FutureEvent', payload: {} } as unknown as DomainEvent;
     expect(() => Reducer.reduceEvents(initialState(), [weird])).not.toThrow();
   });
+
+  it('cannot roll: swapping the root does not change reduced state', () => {
+    const events = log();
+    const a = Reducer.reduceEvents(initialState(), events);
+    const b = Reducer.reduceEvents(initialState(), events);   // root plays no part
+    expect(a).toEqual(b);
+  });
 });

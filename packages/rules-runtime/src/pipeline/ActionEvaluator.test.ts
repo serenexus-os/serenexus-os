@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { ActionEvaluator } from './ActionEvaluator.js';
 import { DegreeOfSuccess } from '@serenexus/core-domain';
-import type { ActionDefinition, ActionIntent } from '@serenexus/core-domain';
+import type { ActionDefinition, ActionIntent, DomainEvent } from '@serenexus/core-domain';
 import type { GameState } from './Reducer.js';
 
 describe('ActionEvaluator', () => {
@@ -90,5 +90,18 @@ describe('ActionEvaluator', () => {
       // We know it won't be 10 by accident, so we just expect hpAfter to be less than hpBefore
       expect(damageEvent.payload.hpAfter).toBeLessThan(20);
     }
+  });
+
+  it('unresolved log detector finds seed-shopping gaps', () => {
+    const log: DomainEvent[] = [
+      { id: 'e1', v: 1, seq: 10, timestamp: 0, type: 'RollAllocated', payload: { seq: 10, purpose: 'attack', actorId: 'a1' } },
+      { id: 'e2', v: 1, seq: 11, timestamp: 0, type: 'RollAllocated', payload: { seq: 11, purpose: 'damage', actorId: 'a1' } },
+      { id: 'e3', v: 1, seq: 12, timestamp: 0, type: 'DiceRolled', payload: { seq: 10, purpose: 'attack', faces: [20], result: [15] } }
+    ];
+    
+    // seq 11 was allocated but never rolled.
+    const unresolved = ActionEvaluator.unresolved(log);
+    expect(unresolved).toHaveLength(1);
+    expect(unresolved[0]).toEqual({ seq: 11, purpose: 'damage', actorId: 'a1' });
   });
 });

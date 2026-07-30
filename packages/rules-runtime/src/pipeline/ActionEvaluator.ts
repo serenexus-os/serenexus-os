@@ -68,7 +68,7 @@ export class ActionEvaluator {
           ...nextEventBase(),
           type: 'RollAllocated',
           payload: {
-            rollId: `${rollSeq}-${purpose}`,
+            seq: rollSeq,
             purpose,
             actorId: intent.sourceId
           }
@@ -93,7 +93,8 @@ export class ActionEvaluator {
           ...nextEventBase(),
           type: 'DiceRolled',
           payload: {
-            rollId: `${rollSeq}-${purpose}`,
+            seq: rollSeq,
+            purpose,
             faces: result.faces.map(f => f.faces),
             result: result.faces.map(f => f.result)
           }
@@ -132,5 +133,23 @@ export class ActionEvaluator {
         actionRecordedEvent
       ]
     };
+  }
+
+  /**
+   * Seed-shopping detector.
+   * Finds allocations that have no corresponding dice roll in the log.
+   */
+  static unresolved(log: DomainEvent[]): { seq: number, purpose: string }[] {
+    const allocations = new Map<string, { seq: number, purpose: string }>();
+    
+    for (const event of log) {
+      if (event.type === 'RollAllocated') {
+        allocations.set(`${event.payload.seq}-${event.payload.purpose}`, event.payload);
+      } else if (event.type === 'DiceRolled') {
+        allocations.delete(`${event.payload.seq}-${event.payload.purpose}`);
+      }
+    }
+
+    return Array.from(allocations.values());
   }
 }

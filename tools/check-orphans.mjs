@@ -18,6 +18,7 @@ const ALLOW = new Set([
   // Consumed by apps/ or by ruleset packages rather than by engine src.
   'RNG', 'sha256', 'hmacSha256', 'DiceParser', 'DiceEvaluator',
   'Reducer', 'ActionEvaluator', 'EffectPipeline', 'TargetingValidator',
+  'sortCombatants',
 ]);
 
 const PKGS = ['core-domain', 'core-rng', 'dice-engine', 'rules-runtime']

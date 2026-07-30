@@ -23,3 +23,23 @@ export interface CombatState {
     actionHistory: string[]; // IDs of actions taken this turn (e.g. for MAP)
   }>;
 }
+
+/**
+ * Sorts combatants by initiative descending.
+ * On a tie, falls back to the tiebreaker descending.
+ * Finally, falls back to the combatant ID (ascending, byte-wise) to guarantee stable sorting.
+ */
+export function sortCombatants(combatants: Combatant[]): Combatant[] {
+  return [...combatants].sort((a, b) => {
+    if (a.initiative !== b.initiative) {
+      return b.initiative - a.initiative; // Descending (highest goes first)
+    }
+    if (a.tiebreaker !== b.tiebreaker) {
+      return b.tiebreaker - a.tiebreaker; // Descending (highest tiebreaker goes first)
+    }
+    // Final tiebreaker: lexicographical order of IDs, to guarantee determinism
+    const aId = a.id;
+    const bId = b.id;
+    return aId < bId ? -1 : aId > bId ? 1 : 0;
+  });
+}

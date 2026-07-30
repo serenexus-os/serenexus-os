@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { RNG } from './RNG.js';
+import { hmacSha256 } from './sha256.js';
 
 describe('RNG (Deterministic Pseudo-Random Number Generator)', () => {
   it('should generate perfectly deterministic sequences from the same seed', () => {
@@ -35,5 +36,32 @@ describe('RNG (Deterministic Pseudo-Random Number Generator)', () => {
       expect(roll).toBeLessThanOrEqual(6);
       expect(Number.isInteger(roll)).toBe(true);
     }
+  });
+
+  describe('RFC 4231 HMAC-SHA-256 Golden Vectors', () => {
+    function bytesToHex(bytes: Uint8Array): string {
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    it('passes RFC 4231 Test Case 1', () => {
+      const key = new Uint8Array(Array(20).fill(0x0b));
+      const data = new TextEncoder().encode('Hi There');
+      const expected = 'b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7';
+      expect(bytesToHex(hmacSha256(key, data))).toBe(expected);
+    });
+
+    it('passes RFC 4231 Test Case 2', () => {
+      const key = 'Jefe';
+      const data = 'what do ya want for nothing?';
+      const expected = '5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843';
+      expect(bytesToHex(hmacSha256(key, data))).toBe(expected);
+    });
+
+    it('passes RFC 4231 Test Case 3', () => {
+      const key = new Uint8Array(Array(20).fill(0xaa));
+      const data = new Uint8Array(Array(50).fill(0xdd));
+      const expected = '773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe';
+      expect(bytesToHex(hmacSha256(key, data))).toBe(expected);
+    });
   });
 });

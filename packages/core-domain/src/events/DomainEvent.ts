@@ -74,7 +74,7 @@ export interface ResourceConsumedEvent extends EventBase {
 export interface RollAllocatedEvent extends EventBase {
   type: 'RollAllocated';
   payload: {
-    rollId: string;
+    seq: number; // The sequence number where this roll was allocated
     purpose: string; // e.g., 'attack', 'damage'
     actorId: string;
   };
@@ -83,7 +83,8 @@ export interface RollAllocatedEvent extends EventBase {
 export interface DiceRolledEvent extends EventBase {
   type: 'DiceRolled';
   payload: {
-    rollId: string; // Must reference an already allocated roll
+    seq: number; // Must reference an already allocated roll sequence
+    purpose: string; // Must reference an already allocated roll purpose
     faces: number[];
     result: number[];
   };
