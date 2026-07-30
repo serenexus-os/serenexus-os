@@ -80,7 +80,15 @@ importers:
 
   packages/core-rng: {}
 
-  packages/dice-engine: {}
+  packages/dice-engine:
+    dependencies:
+      '@serenexus/core-rng':
+        specifier: workspace:*
+        version: link:../core-rng
+    devDependencies:
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@26.1.2)(tsx@4.23.1)
 
   packages/import-uvtt: {}
 
@@ -93,6 +101,12 @@ importers:
       '@serenexus/core-domain':
         specifier: workspace:*
         version: link:../core-domain
+      '@serenexus/core-rng':
+        specifier: workspace:*
+        version: link:../core-rng
+      '@serenexus/dice-engine':
+        specifier: workspace:*
+        version: link:../dice-engine
 
   packages/rules-sdk: {}
 

@@ -1,6 +1,6 @@
 /**
  * cyrb128 generates a 128-bit hash from a string seed, returning four 32-bit integers.
- * Used to securely seed the Mulberry32 PRNG.
+ * Non-cryptographic hash for seeding PRNGs.
  */
 function cyrb128(str: string): [number, number, number, number] {
   let h1 = 1779033703, h2 = 3144134277,
@@ -22,44 +22,51 @@ function cyrb128(str: string): [number, number, number, number] {
 
 /**
  * Mulberry32 is a fast 32-bit PRNG.
+ * NOTE: Non-cryptographic (2^32 state space is searchable in seconds).
+ * Excellent for fast, reproducible simulation; NOT a commitment scheme CSPRNG.
  */
 function mulberry32(a: number) {
-  return function() {
+  return function(): number {
     let t = a += 0x6D2B79F5;
     t = Math.imul(t ^ t >>> 15, t | 1);
     t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  }
+    return (t ^ t >>> 14) >>> 0; // Unsigned 32-bit int
+  };
 }
 
 export class RNG {
-  private nextFloat: () => number;
+  private nextUint32: () => number;
 
   /**
    * Initializes the PRNG deterministically using a string seed.
    */
   constructor(seed: string) {
     const seedNumbers = cyrb128(seed);
-    // We just use the first 32-bit chunk for the mulberry seed
-    this.nextFloat = mulberry32(seedNumbers[0]);
+    this.nextUint32 = mulberry32(seedNumbers[0]);
   }
 
   /**
    * Rolls a die with the specified number of faces.
-   * Ex: nextInt(20) returns an integer between 1 and 20.
+   * Uses Rejection Sampling to eliminate modulo bias.
    */
   nextDie(faces: number): number {
     if (faces < 1) return 0;
-    // We use Math.floor which is deterministic in TS
-    return Math.floor(this.nextFloat() * faces) + 1;
+
+    // 2^32 = 4294967296
+    const limit = Math.floor(4294967296 / faces) * faces;
+    let raw: number;
+
+    do {
+      raw = this.nextUint32();
+    } while (raw >= limit);
+
+    return (raw % faces) + 1;
   }
 
   /**
-   * Returns a raw float between 0 and 1. 
-   * WARNING: Floats can occasionally suffer precision drift across JS engines.
-   * Prefer nextDie() for actual game logic.
+   * Returns a raw float between 0 and 1.
    */
   nextRaw(): number {
-    return this.nextFloat();
+    return this.nextUint32() / 4294967296;
   }
 }
