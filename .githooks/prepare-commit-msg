@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#
+# DCO sign-off, applied automatically.
+#
+# `git commit -s` is a thing you have to remember, and the DCO check is a thing
+# that fails after you have already pushed. This hook removes the remembering.
+#
+# Enable once per clone:
+#     git config core.hooksPath .githooks
+#
+# To deliberately commit without a sign-off, use --no-verify.
+#
+set -euo pipefail
+
+COMMIT_MSG_FILE="$1"
+COMMIT_SOURCE="${2:-}"
+
+# Don't touch merge, squash, or commits being reworded from an existing object —
+# those either carry their own trailers already or aren't ours to certify.
+case "$COMMIT_SOURCE" in
+  merge|squash) exit 0 ;;
+esac
+
+NAME="$(git config user.name || true)"
+EMAIL="$(git config user.email || true)"
+
+if [ -z "$NAME" ] || [ -z "$EMAIL" ]; then
+  echo "prepare-commit-msg: git user.name / user.email not set; cannot add DCO sign-off." >&2
+  exit 1
+fi
+
+SOB="Signed-off-by: $NAME <$EMAIL>"
+
+# Idempotent: --amend and rebase re-run this hook against a message that may
+# already carry the trailer.
+if ! grep -qxF -- "$SOB" "$COMMIT_MSG_FILE"; then
+  printf '\n%s\n' "$SOB" >> "$COMMIT_MSG_FILE"
+fi

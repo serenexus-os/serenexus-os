@@ -2,7 +2,7 @@ name: DCO
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, develop]
 
 jobs:
   dco:
@@ -19,14 +19,14 @@ jobs:
       - name: Check DCO Sign-Off
         uses: gsactions/commit-message-checker@v2
         with:
-          pattern: 'Signed-off-by: .+ <.+@.+>'
+          pattern: "Signed-off-by: .+ <.+@.+>"
           error: |
             All commits must include a DCO sign-off.
-            
+
             Add it with: git commit -s -m "your message"
-            
+
             Or amend the last commit: git commit --amend -s --no-edit
-            
+
             See docs/DCO.md for details.
           checkAllCommitMessages: true
           accessToken: ${{ secrets.GITHUB_TOKEN }}
